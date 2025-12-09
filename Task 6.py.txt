@@ -1,0 +1,376 @@
+1.Problem 1:Bank Account
+Create a base class bank account with attributes like account_number , balance, and methods like deposit() and withdraw () .Inherit from this class to create subclasses savings account and current account .The Saving Account should have an interest rate and method to calculate interest. The Currentaccount should have a minimum balance requirement.
+Implement encapsulation to protect the account balance and ensure that withdrawals cannot exceed the balance or minimum balance requirements
+
+
+Program:
+
+
+class BankAccount:
+    def __init__(self, account_number, initial_balance=0.0):
+        self.account_number = account_number
+        self.__balance = float(initial_balance)  # encapsulated (private)
+
+    # Encapsulation: provide a safe way to read balance
+    def get_balance(self):
+        return self.__balance
+
+    # Encapsulation: controlled update methods
+    def deposit(self, amount):
+        if amount <= 0:
+            print("Deposit amount must be positive.")
+            return False
+        self.__balance += amount
+        print(f"Deposited ₹{amount:.2f}. New balance: ₹{self.__balance:.2f}")
+        return True
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            print("Withdrawal amount must be positive.")
+            return False
+        if amount > self.__balance:
+            print("Insufficient funds. Withdrawal denied.")
+            return False
+        self.__balance -= amount
+        print(f"Withdrew ₹{amount:.2f}. New balance: ₹{self.__balance:.2f}")
+        return True
+
+
+class SavingsAccount(BankAccount):
+    def __init__(self, account_number, initial_balance=0.0, interest_rate=0.0):
+        super().__init__(account_number, initial_balance)
+        self.interest_rate = float(interest_rate)  # annual rate (e.g., 5 for 5%)
+
+    def calculate_interest(self, months=12):
+        """
+        Simple interest calculation for given months.
+        Interest = balance * (rate/100) * (months/12)
+        """
+        balance = self.get_balance()
+        interest = balance * (self.interest_rate / 100.0) * (months / 12.0)
+        return interest
+
+
+class CurrentAccount(BankAccount):
+    def __init__(self, account_number, initial_balance=0.0, minimum_balance=0.0):
+        super().__init__(account_number, initial_balance)
+        self.minimum_balance = float(minimum_balance)
+
+    def withdraw(self, amount):
+        """
+        Overrides base withdraw: ensures balance never goes below minimum_balance.
+        """
+        if amount <= 0:
+            print("Withdrawal amount must be positive.")
+            return False
+        projected_balance = self.get_balance() - amount
+        if projected_balance < self.minimum_balance:
+            print(f"Withdrawal denied. Minimum balance requirement: ₹{self.minimum_balance:.2f}")
+            return False
+        # Use base class logic for actual deduction
+        return super().withdraw(amount)
+
+
+# ---- Helpers for input ----
+def read_float(prompt, positive_only=False):
+    while True:
+        try:
+            val = float(input(prompt).strip())
+            if positive_only and val <= 0:
+                print("Please enter a positive number.")
+                continue
+            return val
+        except ValueError:
+            print("Please enter a valid number.")
+
+
+def read_int(prompt, positive_only=False):
+    while True:
+        try:
+            val = int(input(prompt).strip())
+            if positive_only and val <= 0:
+                print("Please enter a positive integer.")
+                continue
+            return val
+        except ValueError:
+            print("Please enter a valid integer.")
+
+
+def main():
+    print("=== Bank Account System ===")
+    print("Choose account type: savings / current")
+
+    while True:
+        acc_type = input("\nEnter account type (savings/current) or 'q' to quit: ").strip().lower()
+        if acc_type in ("q", "quit", "exit"):
+            print("Goodbye!")
+            break
+
+        if acc_type not in ("savings", "current"):
+            print("Invalid type. Please choose 'savings' or 'current'.")
+            continue
+
+        account_number = input("Enter account number: ").strip()
+        initial_balance = read_float("Enter initial balance: ", positive_only=False)
+
+        if acc_type == "savings":
+            interest_rate = read_float("Enter annual interest rate (%) e.g., 5 for 5%: ", positive_only=True)
+            account = SavingsAccount(account_number, initial_balance, interest_rate)
+
+        else:  # current
+            minimum_balance = read_float("Enter minimum required balance: ", positive_only=True)
+            account = CurrentAccount(account_number, initial_balance, minimum_balance)
+
+        print("\nAccount created successfully!")
+        print(f"Account Number: {account_number}")
+        print(f"Current Balance: ₹{account.get_balance():.2f}")
+
+        # Operations loop
+        while True:
+            print("\n--- Operations ---")
+            print("1. Deposit")
+            print("2. Withdraw")
+            if isinstance(account, SavingsAccount):
+                print("3. Calculate Interest")
+                print("4. Show Balance")
+                print("5. Exit to account type menu")
+            else:
+                print("3. Show Balance")
+                print("4. Exit to account type menu")
+
+            choice = input("Choose an option: ").strip()
+
+            if choice == "1":
+                amount = read_float("Enter deposit amount: ", positive_only=True)
+                account.deposit(amount)
+
+            elif choice == "2":
+                amount = read_float("Enter withdrawal amount: ", positive_only=True)
+                account.withdraw(amount)
+
+            elif choice == "3":
+                if isinstance(account, SavingsAccount):
+                    months = read_int("Enter months for interest calculation (default 12): ", positive_only=True)
+                    interest = account.calculate_interest(months)
+                    print(f"Estimated interest for {months} month(s): ₹{interest:.2f}")
+                else:
+                    print(f"Current Balance: ₹{account.get_balance():.2f}")
+
+            elif choice == "4":
+                if isinstance(account, SavingsAccount):
+                    print(f"Current Balance: ₹{account.get_balance():.2f}")
+                else:
+                    print("Returning to account type menu...")
+                    break
+
+            elif choice == "5" and isinstance(account, SavingsAccount):
+                print("Returning to account type menu...")
+                break
+
+            else:
+                print("Invalid choice. Please try again.")
+
+        # Ask to continue or quit
+        continue_choice = input("\nDo you want to create another account? (y/n): ").strip().lower()
+        if continue_choice != "y":
+            print("Thanks for using the Bank Account System. Bye!")
+            break
+
+
+if __name__ == "__main__":
+    main()
+
+
+2.Problem 2: Employee Management 
+Create a base class employee with attributes like name , salary and a method calculate_salary() . Inherit from this class to create subclasses Regular Employee , contract employee, and manager . Each Subclass should have specific attributes and calculation for salary .
+Implement inheritance and polymorphism to calculate the salary of different employee types based on the specific attributes and rules.
+
+Program:
+class Employee:
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+
+    def calculate_salary(self):
+        return self.salary
+
+
+class RegularEmployee(Employee):
+    def __init__(self, name, salary, bonus):
+        super().__init__(name, salary)
+        self.bonus = bonus
+
+    def calculate_salary(self):
+        return self.salary + self.bonus
+
+
+class ContractEmployee(Employee):
+    def __init__(self, name, hourly_rate, hours_worked):
+        super().__init__(name, 0)  # No fixed salary
+        self.hourly_rate = hourly_rate
+        self.hours_worked = hours_worked
+
+    def calculate_salary(self):
+        return self.hourly_rate * self.hours_worked
+
+
+class Manager(Employee):
+    def __init__(self, name, salary, allowance, incentive):
+        super().__init__(name, salary)
+        self.allowance = allowance
+        self.incentive = incentive
+
+    def calculate_salary(self):
+        return self.salary + self.allowance + self.incentive
+
+
+# Taking input from user
+print("Choose Employee Type: 1-Regular, 2-Contract, 3-Manager")
+choice = int(input("Enter choice: "))
+
+if choice == 1:
+    name = input("Enter name: ")
+    salary = float(input("Enter base salary: "))
+    bonus = float(input("Enter bonus: "))
+    emp = RegularEmployee(name, salary, bonus)
+
+elif choice == 2:
+    name = input("Enter name: ")
+    hourly_rate = float(input("Enter hourly rate: "))
+    hours_worked = int(input("Enter hours worked: "))
+    emp = ContractEmployee(name, hourly_rate, hours_worked)
+
+elif choice == 3:
+    name = input("Enter name: ")
+    salary = float(input("Enter base salary: "))
+    allowance = float(input("Enter allowance: "))
+    incentive = float(input("Enter incentive: "))
+    emp = Manager(name, salary, allowance, incentive)
+
+else:
+    print("Invalid choice!")
+    emp = None
+
+if emp:
+    print(f"{emp.name}'s Total Salary: {emp.calculate_salary()}")
+
+
+
+3.Problem 3: Vehicle Rental
+Create a base class vehicle with attributes like model,r ental_rate and a method calculate_rental(). Inherit from this class to create subclasses car , bike, and truck . Each subclass should have specific attributes and calculation for rental . Implement polymorphism to calculate the rental cost of different vehicles based on their type and rental duration.
+
+
+Problem:
+
+# Base class
+class Vehicle:
+    def __init__(self, model, rental_rate):
+        self.model = model
+        self.rental_rate = rental_rate  # per day
+
+    def calculate_rental(self, days):
+        return self.rental_rate * days
+
+
+# Subclass: Car
+class Car(Vehicle):
+    def __init__(self, model, rental_rate, seats):
+        super().__init__(model, rental_rate)
+        self.seats = seats  # specific attribute
+
+    def calculate_rental(self, days):
+        # General/simple rule (same as base; can be customized later)
+        return self.rental_rate * days
+
+
+# Subclass: Bike
+class Bike(Vehicle):
+    def __init__(self, model, rental_rate, engine_cc):
+        super().__init__(model, rental_rate)
+        self.engine_cc = engine_cc  # specific attribute
+
+    def calculate_rental(self, days):
+        # General/simple rule (same as base)
+        return self.rental_rate * days
+
+
+# Subclass: Truck
+class Truck(Vehicle):
+    def __init__(self, model, rental_rate, load_capacity_tons):
+        super().__init__(model, rental_rate)
+        self.load_capacity_tons = load_capacity_tons  # specific attribute
+
+    def calculate_rental(self, days):
+        # General/simple rule (same as base)
+        return self.rental_rate * days
+
+
+def read_float(prompt):
+    while True:
+        try:
+            return float(input(prompt).strip())
+        except ValueError:
+            print("Please enter a valid number.")
+
+
+def read_int(prompt):
+    while True:
+        try:
+            val = int(input(prompt).strip())
+            if val <= 0:
+                print("Please enter a positive integer.")
+                continue
+            return val
+        except ValueError:
+            print("Please enter a valid integer.")
+
+
+def main():
+    print("=== Vehicle Rental Calculator ===")
+    print("Types: car, bike, truck")
+
+    while True:
+        vtype = input("\nEnter vehicle type (car/bike/truck) or 'q' to quit: ").strip().lower()
+        if vtype in ("q", "quit", "exit"):
+            print("Goodbye!")
+            break
+
+        if vtype not in ("car", "bike", "truck"):
+            print("Invalid type. Please choose car, bike, or truck.")
+            continue
+
+        model = input("Enter model name: ").strip()
+        rental_rate = read_float("Enter rental rate per day: ")
+        days = read_int("Enter rental duration (days): ")
+
+        vehicle = None
+
+        if vtype == "car":
+            seats = read_int("Enter number of seats: ")
+            vehicle = Car(model, rental_rate, seats)
+
+        elif vtype == "bike":
+            engine_cc = read_int("Enter engine capacity (cc): ")
+            vehicle = Bike(model, rental_rate, engine_cc)
+
+        elif vtype == "truck":
+            load_capacity_tons = read_float("Enter load capacity (tons): ")
+            vehicle = Truck(model, rental_rate, load_capacity_tons)
+
+        # Polymorphic call: same method name across different subclasses
+        total_cost = vehicle.calculate_rental(days)
+        print(f"\n{vehicle.__class__.__name__} ({vehicle.model})")
+        print(f"Days: {days}, Rate/day: {vehicle.rental_rate}")
+        print(f"Total rental cost: ₹{total_cost:.2f}")
+
+        again = input("\nCalculate for another vehicle? (y/n): ").strip().lower()
+        if again != "y":
+            print("Done. Have a great day!")
+            break
+
+
+if __name__ == "__main__":
+    main()
+
+
+ 
